@@ -2,7 +2,7 @@
 
 Deterministic long-only EMA bot for the make.fun 24-hour tokenized stocks race.
 
-It trades an EMA 15/40 core position with a $110 pace scalp on each of NVDAX, QQQX, SPYX and TSLAX to maintain filled trade activity.
+It trades NVDAX and TSLAX only, with an EMA 15/40 core position and a $110 pace scalp to maintain filled trade activity.
 
 Competition: https://make.fun/c/stocks-race-24h-20261202-0400/
 

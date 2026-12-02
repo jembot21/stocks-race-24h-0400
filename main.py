@@ -6,7 +6,7 @@ from collections import deque
 from dataclasses import dataclass, field
 
 
-SYMBOLS = ("NVDAX", "QQQX", "SPYX", "TSLAX")
+SYMBOLS = ("NVDAX", "TSLAX")
 
 
 @dataclass
@@ -64,7 +64,7 @@ class Bot:
             symbol: Market(int(universe[symbol]["qty_scale"]), int(universe[symbol]["price_scale"]))
             for symbol in SYMBOLS
         }
-        self.trades = deque((self.warmup - 240 + 12 * i for i in range(20)), maxlen=20)
+        self.trades = deque((self.warmup - 720 + 36 * i for i in range(20)), maxlen=20)
 
     def value(self, symbol, qty, price):
         market = self.markets[symbol]
@@ -74,7 +74,7 @@ class Bot:
         for index, filled_seq in enumerate(self.trades):
             needed = index + 1
             service = (needed // 2) * 6 + (1 if needed % 2 else 0) + 7
-            if filled_seq + 240 - seq <= service:
+            if filled_seq + 720 - seq <= service:
                 return True
         return False
 
@@ -82,12 +82,12 @@ class Bot:
         for fill in fills:
             if fill.get("status") != "filled":
                 continue
-            client_id = fill["client_id"]
-            if not client_id.startswith("_"):
-                self.trades.append(seq)
             symbol = fill["symbol"]
             if symbol not in self.markets:
                 continue
+            client_id = fill["client_id"]
+            if not client_id.startswith("_"):
+                self.trades.append(seq)
             market = self.markets[symbol]
             kind = client_id.split("-", 1)[0]
             if client_id.startswith("_") or kind == "all":
@@ -200,7 +200,7 @@ class Bot:
         for symbol in SYMBOLS:
             market = self.markets[symbol]
             if (symbol in bars and symbol not in selling and not market.core.qty
-                    and market.ready and market.spread > 15):
+                    and market.ready and market.spread > 35):
                 amount = equity * 4400 // 10000
                 if amount >= self.core_minimum:
                     buy(symbol, "core", amount, 500)
