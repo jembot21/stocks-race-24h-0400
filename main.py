@@ -64,7 +64,7 @@ class Bot:
             symbol: Market(int(universe[symbol]["qty_scale"]), int(universe[symbol]["price_scale"]))
             for symbol in SYMBOLS
         }
-        self.trades = deque((self.warmup - 720 + 36 * i for i in range(20)), maxlen=20)
+        self.trades = deque((self.warmup - 1440 + 72 * i for i in range(20)), maxlen=20)
 
     def value(self, symbol, qty, price):
         market = self.markets[symbol]
@@ -74,7 +74,7 @@ class Bot:
         for index, filled_seq in enumerate(self.trades):
             needed = index + 1
             service = (needed // 2) * 6 + (1 if needed % 2 else 0) + 7
-            if filled_seq + 720 - seq <= service:
+            if filled_seq + 1440 - seq <= service:
                 return True
         return False
 
@@ -200,7 +200,7 @@ class Bot:
         for symbol in SYMBOLS:
             market = self.markets[symbol]
             if (symbol in bars and symbol not in selling and not market.core.qty
-                    and market.ready and market.spread > 35):
+                    and market.ready and market.spread > 50):
                 amount = equity * 4400 // 10000
                 if amount >= self.core_minimum:
                     buy(symbol, "core", amount, 500)
